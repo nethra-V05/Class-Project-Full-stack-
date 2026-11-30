@@ -6,7 +6,7 @@ function Login() {
   //const [pass,setPass] = useState(" ")
   const location=useLocation();
   const [logindata,setLogindata]=useState({
-    username:" ",
+    email:" ",
     password:" "
   })
   //const location=useLocation();
@@ -22,24 +22,20 @@ function Login() {
       ...logindata,
       [e.target.name]:e.target.value
   })
-  setRegisterdata({
-    ...registerdata,
-    [e.target.name]:e.target.value
-  })
+
   }
-  const formsubmit=(event)=>{
-   // const registerdata=location.state
+  const formsubmit=async(event)=>{
     event.preventDefault();
-    console.log("Login data",logindata)
-    console.log("Register data",registerdata)
-    if(logindata.username===registerdata.username && logindata.password===registerdata.password){
-      console.log("if success")
-      navigate("/dashboard",{state:logindata})
+  try{
+            const response=await API.post("/api/users/login",logindata)
+            if(response.data.success==true){
+               alert("login successful!")
+               navigate("/dashboard",{state:response.data.message})
+            }
+        }catch(error){
+        console.log(error)
     }
-    else{
-      console.log("Invalid credential!")
-    }
-  }
+    } 
   return(
   <div className="h-screen bg-white-100 flex justify-center items-center">
     {/*}
