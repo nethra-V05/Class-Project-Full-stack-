@@ -1,5 +1,8 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import API from '../component/api';
+import { email } from 'zod';
 
 function Login() {
   //const [email, setEmail] = useState(" ")
@@ -11,7 +14,7 @@ function Login() {
   })
   //const location=useLocation();
   const [registerdata,setRegisterdata]=useState({
-    username:" ",
+    email:" ",
     password:" "
   })
   const navigate=useNavigate();
@@ -52,7 +55,7 @@ function Login() {
     */}
     <form onSubmit={formsubmit}className="bg-white p-2 rounded-lg shadow-md w-80 flex flex-col gap-3">
       <h1 className="font-bold text-center">LOGIN</h1>
-      <input type="text" placeholder="Enter your username" required name="username" onChange={handlechange}
+      <input type="email" placeholder="Enter your email" required name="email" onChange={handlechange}
       className="border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-black-400"/>
       <input type="password" placeholder="Enter your password" required name="password" onChange={handlechange}
      className="border border-gray-300 p-2 rounded focus:outline-none focus:ring-2 focus:ring-black-400"/>

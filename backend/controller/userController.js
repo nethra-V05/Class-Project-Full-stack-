@@ -1,15 +1,14 @@
-const { response } = require("express");
 const User = require("../models/user")
 
 const loginUser = async(req,res)=>{
     try{
-        const {email,password}=req.body;
-        const user = await User.findOne({email});
+        const { email, password } = req.body;
+        const user = await User.findOne({ email });
         if(!email){
             return res.status(400).json({
                 success:false,
                 message:"No email Exsit"
-            })
+            });
         }
 
         if(!password){
@@ -19,7 +18,7 @@ const loginUser = async(req,res)=>{
             })
         }
 
-        return res.status(200).json({
+        res.status(200).json({
             success:true,
             message:"Login Successfull",
             user:({
@@ -35,11 +34,10 @@ const loginUser = async(req,res)=>{
         console.log(response.data.user)
     }
 }
-
 const registerUser = async(req, res) =>{
     try{
         const { name, email, password, age} = req.body
-
+        
         if(!name || !email || !password || !age){
             return res.status(400).json({
                 success:false,

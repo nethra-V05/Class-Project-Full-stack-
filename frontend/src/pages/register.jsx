@@ -9,7 +9,7 @@ function Register() {
     const{register, handleSubmit, formState:{errors}} = useForm({
         resolver: zodResolver(registerschema)
     })
-    const onSubmit1=async (data)=>{
+    const onSubmit1=async(data)=>{
         console.log(data)
         try{
             const response=await API.post("/api/users/register",data)
@@ -21,8 +21,8 @@ function Register() {
             }
         
         }catch(error){
-        console.log(error.response.data)
-    }
+            console.log(error.response.data)
+        }
     } 
     
     return(
