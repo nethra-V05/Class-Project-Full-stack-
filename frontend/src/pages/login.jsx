@@ -37,7 +37,7 @@ function Login() {
       navigate("/dashboard",{state:logindata})
     }
     else{
-      console.log("Invalid credential")
+      console.log("Invalid credential!")
     }
   }
   return(
