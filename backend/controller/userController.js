@@ -38,20 +38,13 @@ const registerUser = async(req, res) =>{
     try{
         const { name, email, password, age} = req.body
         
-        if(!name || !email || !password || !age){
-            return res.status(400).json({
-                success:false,
-                message:"Every feild required"
-            })
-        }
+       // if(!name || !email || !password || !age){
+         //   return res.status(400).json({
+          //      success:false,
+            //    message:"Every feild required"
+           // })
+       // }
         const existinguser=await User.findOne({email})
-        if(existinguser){
-            return res.status(409).json({
-                success:false,
-                message:"User already exist"
-            })
-        }
-
         const data = new User({
             name,
             email,
@@ -61,12 +54,27 @@ const registerUser = async(req, res) =>{
 
         await data.save()
         res.status(200).json({
-            success: true,
-            message: "Data stored successfully",
-            data: data
+            success:true,
+            message:"Login Successfull"
+            
         })
 
     }catch(error){
+         if(error.message==="validation error"){
+            res.status(409).json({
+                success:false,
+                message:error.message
+            })
+        }
+
+        if(error.code===11000){
+           res.status(409).json({
+            success:false,
+            message:"email already exist"
+           })
+        }
+
+
         res.status(500).json({
             success: false,
             message: "Registraiton failed",

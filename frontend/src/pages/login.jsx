@@ -41,7 +41,7 @@ function Login() {
     } 
   return(
   <div className="h-screen bg-white-100 flex justify-center items-center">
-    {/*}
+    {/*
     <div>
       <label>Email:</label>
       <input type="email" placeholder="Enter your email" required value={email} onChange={(e)=>setEmail(e.target.value)}></input>
