@@ -3,12 +3,8 @@ import { useState } from "react";
 import API from "../../component/api";
 
 function Adminuserdetails() {
-    return ( 
-        <div>
-            userdetails
-        </div>
-     );
-     const[usedata,setUserdata]=useState([]);
+      
+     const[userdata,setUserdata]=useState([]);
      useEffect(()=>{
         const getdata=async()=>{
             try{
