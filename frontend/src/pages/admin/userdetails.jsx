@@ -21,7 +21,7 @@ function Adminuserdetails() {
                 if(response.data.success===true){
                     setUserdata(response.data.data);
                 }else{
-                    console.log(response.data.data);
+                    console.log(response.data.message);
                 }
             }catch(error){
                 console.error(error.response.data);

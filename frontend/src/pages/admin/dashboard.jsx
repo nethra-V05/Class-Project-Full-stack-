@@ -9,16 +9,16 @@ function Admindashboard() {
             try {
                 const response = await API.get("/api/users/getusers");
 
-                if (response.data.success) {
+                if (response.data.success===true) {
                     setUserdata(response.data.data);
                     console.log("Users fetched successfully");
                 } else {
-                    console.log("Failed to fetch users");
+                    console.log(response.data.message);
                 }
             } catch (error) {
-                console.error(response.data.data);
+                console.error(error.response.data);
             }
-        };
+        }
 
         getdata();
     }, []);

@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import API from '../component/api';
-import { email } from 'zod';
-
+import { decode, email, jwt } from 'zod';
+import { jwtDecode } from "jwt-decode";
 function Login() {
   //const [email, setEmail] = useState(" ")
   //const [pass,setPass] = useState(" ")
@@ -30,11 +30,17 @@ function Login() {
   const formsubmit=async(event)=>{
     event.preventDefault();
   try{
-            const response=await API.post("/api/users/login",logindata)
+            const response=await API.post("/api/auth/login",logindata)
             if(response.data.success===true){
               localStorage.setItem("token",response.data.token)
-               alert("login successful!")
-               navigate("/admin/adminuserdetails",{state:response.data.message})
+              const decode =jwtDecode(response.data.token)
+            if(decode.role==="admin"){
+                alert("login successful!")
+               navigate("/admin/admindashboard",{state:response.data.message})
+            }else{
+                 alert("login successful!")
+               navigate("/dashboard",{state:response.data.message})
+            }
             }
         }catch(error){
         console.log(error.response.data)

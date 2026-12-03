@@ -1,18 +1,18 @@
 const express = require("express")
 const router = express.Router();
-const {registerUser, loginUser,getusers} = require("../controller/userController");
+
+const {getusers,getuserbyId} = require("../controller/authController");
 const authmiddleware = require("../middleware/authmiddleware");
-const authorizedrole=require("../middleware/rolemiddleware");
-router.post("/register",registerUser);
-router.post("/login",loginUser);
+const authorizedrole = require("../middleware/rolemiddleware");
 
-router.get("/getUsers",authmiddleware,(req,res)=>{
-    res.status(200).json({
-        success:true,
-        message:"profile accessed successfully",
-        user:req.user
-    })
-})
-router.get("/getUsers",authmiddleware,authorizedrole("admin"),getusers)
 
-module.exports = router;  
+router.get("/getusers", 
+    authmiddleware,
+    authorizedrole("admin"),
+    getusers
+);
+router.get("/getuserbyId",
+    authmiddleware,
+    getuserbyId
+)
+module.exports = router;
