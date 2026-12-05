@@ -16,6 +16,7 @@ import Admin from './pages/admin/adminlayout'
 import Adminuserdetails from './pages/admin/userdetails'
 import Adminsettings from './pages/admin/settings'
 import Admindashboard from './pages/admin/dashboard'
+import Profile from './pages/profile'
 
 
 function App() {
@@ -37,6 +38,7 @@ function App() {
            <Route path ="adminuserdetails" element={<Adminuserdetails/>}/>
            <Route path ="adminsettings" element={<Adminsettings/>}/>
         </Route>
+        <Route path="/profile" element={<Profile />} />
 
       </Routes>
       </BrowserRouter>
