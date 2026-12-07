@@ -9,6 +9,7 @@ connectDB()
 const authRoutes = require("./routes/authRoutes")
 const userRoutes = require("./routes/userRoutes")
 const errorhandlingmiddleware = require("./middleware/errorhandlingmiddleware")
+const limiter = require("./middleware/ratelimitmiddleware")
 const app=express()
 const allowedorigin = [
      "http://localhost:5173"
@@ -30,10 +31,11 @@ const corsOptions={
 }
 app.use(cors(corsOptions))
 app.use(express.json())
-
-app.use("/api/auth", authRoutes);
-app.use("/api/users", userRoutes);
+app.use(limiter)
+app.use("/api/auth",limiter, authRoutes);
+app.use("/api/users",limiter,userRoutes);
 app.use(errorhandlingmiddleware)
+
 app.listen(5000,()=>{
     console.log("Surever running on port 5000")
     console.log("Running..")
