@@ -11,6 +11,7 @@ const userRoutes = require("./routes/userRoutes")
 const errorhandlingmiddleware = require("./middleware/errorhandlingmiddleware")
 const limiter = require("./middleware/ratelimitmiddleware")
 const app=express()
+app.set("trust proxy",1)
 const allowedorigin = [
      "http://localhost:5173",
      "https://class-project-full-stack.vercel.app"
