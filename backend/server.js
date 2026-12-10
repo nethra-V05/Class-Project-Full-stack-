@@ -38,7 +38,7 @@ app.use("/api/auth",limiter, authRoutes);
 app.use("/api/users",limiter,userRoutes);
 app.use(errorhandlingmiddleware)
 
-app.listen(5000,()=>{
+app.listen(5000,"0.0.0.0",()=>{
     console.log("Surever running on port 5000")
     console.log("Running..")
 

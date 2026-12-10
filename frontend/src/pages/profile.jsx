@@ -19,7 +19,7 @@ function Profile() {
         <div>
             <h1>My Profile</h1>
 
-            <h3>Name:: {user.name}</h3>
+            <h3>Namee: {user.name}</h3>
             <h3>Email: {user.email}</h3>
             <h3>Phone: {user.phone}</h3>
             <h3>City: {user.city}</h3>
