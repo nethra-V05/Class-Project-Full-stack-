@@ -1,7 +1,7 @@
 function Adminsettings() {
     return ( 
         <div>
-            settings
+            settings..
         </div>
      );
 }

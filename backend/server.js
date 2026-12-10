@@ -8,13 +8,15 @@ connectDB()
 
 const authRoutes = require("./routes/authRoutes")
 const userRoutes = require("./routes/userRoutes")
+const taskRoutes = require("./routes/taskroutes")
+const teamRoutes = require("./routes/teamRoutes")
+const projectRoutes = require("./routes/projectRoutes")
 const errorhandlingmiddleware = require("./middleware/errorhandlingmiddleware")
 const limiter = require("./middleware/ratelimitmiddleware")
 const app=express()
 app.set("trust proxy",1)
 const allowedorigin = [
      "http://localhost:5173",
-     "https://class-project-full-stack.vercel.app"
 
 ]
 const corsOptions={
@@ -36,6 +38,9 @@ app.use(express.json())
 app.use(limiter)
 app.use("/api/auth",limiter, authRoutes);
 app.use("/api/users",limiter,userRoutes);
+app.use("/api/tasks",taskRoutes);
+app.use("/api/teams",teamRoutes);
+app.use("/api/projects",projectRoutes);
 app.use(errorhandlingmiddleware)
 
 app.listen(5000,"0.0.0.0",()=>{
