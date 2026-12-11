@@ -1,10 +1,19 @@
-
 const Project = require("../models/project");
+const Team = require("../models/team");
 
-// CREATE PROJECT
 const createProject = async (req, res) => {
     try {
-        const { projectName, description, startDate, endDate, teamId } = req.body;
+        const {projectName,description,startDate,endDate,teamId} = req.body;
+        const team = await Team.findOne({
+            _id: teamId,
+            createdBy: req.user.id
+        });
+
+        if (!team) {
+            return res.status(404).json({
+                message: "Team not found"
+            });
+        }
 
         if (new Date(endDate) < new Date(startDate)) {
             return res.status(400).json({
@@ -12,12 +21,7 @@ const createProject = async (req, res) => {
             });
         }
 
-        const project = new Project({
-            projectName,
-            description,
-            startDate,
-            endDate,
-            teamId,
+        const project = new Project({projectName,description,startDate,endDate,teamId,
             userId: req.user.id
         });
 
@@ -36,8 +40,6 @@ const createProject = async (req, res) => {
     }
 };
 
-
-// GET PROJECTS
 const getProjects = async (req, res) => {
     try {
         const projects = await Project.find({
@@ -47,7 +49,7 @@ const getProjects = async (req, res) => {
             select: "teamName members",
             populate: {
                 path: "members",
-                select: "name email age"
+                select: "name email"
             }
         });
 
@@ -63,11 +65,19 @@ const getProjects = async (req, res) => {
     }
 };
 
-
-// UPDATE PROJECT
 const updateProject = async (req, res) => {
     try {
-        const { projectName, description, startDate, endDate, teamId } = req.body;
+        const {projectName,description,startDate,endDate,teamId} = req.body;
+        const team = await Team.findOne({
+            _id: teamId,
+            createdBy: req.user.id
+        });
+
+        if (!team) {
+            return res.status(404).json({
+                message: "Team not found"
+            });
+        }
 
         if (new Date(endDate) < new Date(startDate)) {
             return res.status(400).json({
@@ -112,8 +122,6 @@ const updateProject = async (req, res) => {
     }
 };
 
-
-// DELETE PROJECT
 const deleteProject = async (req, res) => {
     try {
         const project = await Project.findOneAndDelete({
@@ -138,6 +146,5 @@ const deleteProject = async (req, res) => {
         });
     }
 };
-
 
 module.exports = {createProject,getProjects,updateProject,deleteProject};

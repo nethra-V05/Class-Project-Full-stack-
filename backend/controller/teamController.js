@@ -2,7 +2,6 @@ const Team = require("../models/team");
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
 
-// CREATE TEAM
 const createTeam = async (req, res) => {
     try {
         const { teamName, members } = req.body;
@@ -11,13 +10,15 @@ const createTeam = async (req, res) => {
 
         for (let member of members) {
 
-            const password = await bcrypt.hash(member.password, 10);
+            const password = await bcrypt.hash(
+                require("crypto").randomBytes(16).toString("hex"),
+                10
+            );
 
             const newUser = new User({
                 name: member.name,
                 email: member.email,
-                password: password,
-                age: member.age
+                password: password
             });
 
             await newUser.save();
@@ -47,8 +48,6 @@ const createTeam = async (req, res) => {
     }
 };
 
-
-// GET TEAMS
 const getTeams = async (req, res) => {
     try {
         const teams = await Team.find({
@@ -65,7 +64,6 @@ const getTeams = async (req, res) => {
     }
 };
 
-// UPDATE TEAM
 const updateTeam = async (req, res) => {
     try {
         const team = await Team.findOneAndUpdate(
@@ -94,7 +92,6 @@ const updateTeam = async (req, res) => {
     }
 };
 
-// DELETE TEAM
 const deleteTeam = async (req, res) => {
     try {
         const team = await Team.findOneAndDelete({

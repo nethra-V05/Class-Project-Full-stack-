@@ -1,78 +1,89 @@
-
 import { useState, useEffect } from "react";
 import API from "../component/api";
 
 function Tasks() {
-
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [targetDate, setTargetDate] = useState("");
+    const [projectId, setProjectId] = useState("");
+    const [assignedTo, setAssignedTo] = useState("");
 
     const [tasks, setTasks] = useState([]);
+    const [projects, setProjects] = useState([]);
     const [editId, setEditId] = useState(null);
+
+    const token = localStorage.getItem("token");
+
+    const headers = {
+        Authorization: `Bearer ${token}`
+    };
+
+    const getProjects = async () => {
+        try {
+            const res = await API.get("/api/projects/get", { headers });
+            setProjects(res.data.data);
+        } catch (error) {
+            console.log(error);
+        }
+    };
 
     const getTasks = async () => {
         try {
-            const token = localStorage.getItem("token");
-
-            const res = await API.get("/api/tasks/get", {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
-
+            const res = await API.get("/api/tasks/get", { headers });
             setTasks(res.data.data);
-
         } catch (error) {
-            console.log("Get Tasks Error:", error.response?.data || error.message);
+            console.log(error);
         }
     };
 
     useEffect(() => {
+        getProjects();
         getTasks();
     }, []);
+
+    const selectedProject = projects.find(
+        (project) => project._id === projectId
+    );
+
+    const members = selectedProject?.teamId?.members || [];
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        const data = {
+            title,
+            description,
+            targetDate,
+            projectId,
+            assignedTo
+        };
+
         try {
-            const token = localStorage.getItem("token");
-
-            const data = {
-                title,
-                description,
-                targetDate
-            };
-
             if (editId) {
-                await API.put(`/api/tasks/update/${editId}`, data, {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                });
+                await API.put(`/api/tasks/update/${editId}`,data,
+                    { headers }
+                );
 
                 alert("Task updated successfully");
-
             } else {
-                await API.post("/api/tasks/create", data, {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                });
+                await API.post("/api/tasks/create", data,
+                    { headers }
+                );
 
                 alert("Task created successfully");
             }
 
-            setEditId(null);
             setTitle("");
             setDescription("");
             setTargetDate("");
+            setProjectId("");
+            setAssignedTo("");
+            setEditId(null);
 
-            await getTasks();
+            getTasks();
 
         } catch (error) {
-            console.log("Submit Error:", error.response?.data || error.message);
-            alert(error.response?.data?.message || "Operation failed");
+            alert(error.response?.data?.message || "Something went wrong");
         }
     };
 
@@ -80,148 +91,117 @@ function Tasks() {
         setEditId(task._id);
         setTitle(task.title);
         setDescription(task.description);
-        setTargetDate(task.targetDate?.slice(0, 10) || "");
+        setTargetDate(task.targetDate?.slice(0, 10));
+        setProjectId(task.projectId?._id || "");
+        setAssignedTo(task.assignedTo?._id || "");
     };
 
     const handleDelete = async (id) => {
         try {
-            const token = localStorage.getItem("token");
-
-            await API.delete(`/api/tasks/delete/${id}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
+            await API.delete(`/api/tasks/delete/${id}`, { headers });
 
             alert("Task deleted successfully");
-
-            await getTasks();
+            getTasks();
 
         } catch (error) {
-            console.log("Delete Error:", error.response?.data || error.message);
-            alert(error.response?.data?.message || "Delete failed");
+            alert(error.response?.data?.message || "Unable to delete task");
         }
     };
 
-    const handleCancel = () => {
-        setEditId(null);
-        setTitle("");
-        setDescription("");
-        setTargetDate("");
-    };
-
     return (
-        <div className="min-h-screen bg-gray-100 p-6">
+        <div className="p-6">
 
-            <h1 className="text-3xl font-bold text-center mb-6">
-                TASK MANAGEMENT
-            </h1>
+            <h2 className="text-2xl font-bold mb-4">
+                Task Management
+            </h2>
 
-            <form
-                onSubmit={handleSubmit}
-                className="bg-white p-8 rounded-lg shadow-md w-full max-w-md mx-auto flex flex-col"
-            >
+            <form onSubmit={handleSubmit} className="mb-6">
 
-                <h2 className="font-bold text-center mb-4">
-                    {editId ? "UPDATE TASK" : "CREATE TASK"}
-                </h2>
+                <input type="text"placeholder="Task Title"onChange={(e) => setTitle(e.target.value)}required className="border p-2 rounded mb-3 w-full"/>
 
-                <input
-                    type="text"
-                    placeholder="Enter task title"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    required
-                    className="border border-gray-300 p-2 rounded mb-3"
-                />
+                <textarea placeholder="Task Description"onChange={(e) => setDescription(e.target.value)}required className="border p-2 rounded mb-3 w-full"/>
 
-                <textarea
-                    placeholder="Enter description"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    required
-                    className="border border-gray-300 p-2 rounded mb-3"
-                />
+                <input type="date"onChange={(e) => setTargetDate(e.target.value)}required className="border p-2 rounded mb-3 w-full"/>
 
-                <input
-                    type="date"
-                    value={targetDate}
-                    onChange={(e) => setTargetDate(e.target.value)}
-                    required
-                    className="border border-gray-300 p-2 rounded mb-3"
-                />
+                <select onChange={(e) => {setProjectId(e.target.value);setAssignedTo("");}}required className="border p-2 rounded mb-3 w-full">
 
-                <button
-                    type="submit"
-                    className="bg-blue-500 text-white p-2 rounded hover:bg-green-600"
-                >
-                    {editId ? "Update Task" : "Create Task"}
+                    <option value="">Select Project</option>
+                    {projects.map((project) => (
+                        <option key={project._id} value={project._id}>
+                            {project.projectName} - {project.teamId?.teamName}
+                        </option>
+                    ))}
+                </select>
+
+                <select value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)}required disabled={!projectId || members.length === 0}className="border p-2 rounded mb-3 w-full">
+
+                    <option value="">Select Team Member</option>
+                    {members.map((member) => (
+                        <option key={member._id} value={member._id}>
+                            {member.name} - {member.email}
+                        </option>
+                    ))}
+                </select>
+
+                <button type="submit"className="bg-blue-500 text-white p-2 rounded">
+                    {editId ? "Update Task" : "Add Task"}
                 </button>
 
                 {editId && (
-                    <button
-                        type="button"
-                        onClick={handleCancel}
-                        className="bg-gray-400 text-white p-2 rounded mt-2"
-                    >
+                    <button type="button"onClick={() => {
+                            setEditId(null);
+                            setTitle("");
+                            setDescription("");
+                            setTargetDate("");
+                            setProjectId("");
+                            setAssignedTo("");
+                        }}
+                        className="bg-gray-500 text-white p-2 rounded ml-2">
                         Cancel
                     </button>
                 )}
 
             </form>
 
-            <div className="mt-8 max-w-3xl mx-auto">
+            <h3 className="text-xl font-bold mb-3">
+                All Tasks
+            </h3>
 
-                <h2 className="text-xl font-bold mb-4">
-                    My Tasks
-                </h2>
+            {tasks.map((task) => (
+                <div
+                    key={task._id}
+                    className="border p-4 rounded mb-3">
+                    <h3 className="font-bold">
+                        {task.title}
+                    </h3>
 
-                {tasks.map((task) => (
-                    <div
-                        key={task._id}
-                        className="bg-white p-5 rounded-lg shadow mb-4"
-                    >
+                    <p>{task.description}</p>
 
-                        <h3 className="font-bold text-lg">
-                            {task.title}
-                        </h3>
-
-                        <p>{task.description}</p>
-
-                        <p>
-                            Target Date: {task.targetDate?.slice(0, 10)}
-                        </p>
-
-                        <p>Task ID: {task._id}</p>
-
-                        <p>
-                            User ID: {task.userId?._id || task.userId}
-                        </p>
-
-                        <button
-                            onClick={() => handleEdit(task)}
-                            className="bg-yellow-500 text-white px-4 py-2 rounded mr-2 mt-3"
-                        >
-                            Edit
-                        </button>
-
-                        <button
-                            onClick={() => handleDelete(task._id)}
-                            className="bg-red-500 text-white px-4 py-2 rounded mt-3"
-                        >
-                            Delete
-                        </button>
-
-                    </div>
-                ))}
-
-                {tasks.length === 0 && (
-                    <p className="text-center text-gray-500">
-                        No tasks found.
+                    <p>
+                        Target Date: {task.targetDate?.slice(0, 10)}
                     </p>
-                )}
 
-            </div>
+                    <p>
+                        Project: {task.projectId?.projectName}
+                    </p>
+
+                    <p>
+                        Team: {task.teamId?.teamName}
+                    </p>
+
+                    <p className="mb-3">
+                        Assigned To: {task.assignedTo?.name || "Not assigned"}
+                    </p>
+
+                    <button onClick={() => handleEdit(task)}className="bg-yellow-500 text-white p-2 rounded mr-2">
+                        Edit
+                    </button>
+
+                    <button onClick={() => handleDelete(task._id)}className="bg-red-500 text-white p-2 rounded">
+                        Delete
+                    </button>
+                </div>
+            ))}
 
         </div>
     );

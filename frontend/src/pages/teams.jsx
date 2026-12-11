@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import API from "../component/api";
 
@@ -8,8 +7,6 @@ function Teams() {
 
     const [memberName, setMemberName] = useState("");
     const [memberEmail, setMemberEmail] = useState("");
-    const [memberPassword, setMemberPassword] = useState("");
-    const [memberAge, setMemberAge] = useState("");
 
     const [members, setMembers] = useState([]);
     const [teams, setTeams] = useState([]);
@@ -17,7 +14,6 @@ function Teams() {
 
     const token = localStorage.getItem("token");
 
-    // GET TEAMS
     const fetchTeams = async () => {
         try {
             const response = await API.get("/api/teams/get", {
@@ -37,53 +33,29 @@ function Teams() {
         fetchTeams();
     }, []);
 
-    // ADD MEMBER
-    const addMember = () => {
+const addMember = () => {
 
-        if (!memberName || !memberEmail || !memberPassword || !memberAge) {
-            alert("Please enter all member details");
-            return;
+    if (!memberName || !memberEmail) {
+        alert("Enter member name and email");
+        return;
+    }
+
+    setMembers([
+        ...members,
+        {
+            name: memberName,
+            email: memberEmail
         }
+    ]);
 
-        if (Number(memberAge) < 18) {
-            alert("Member age must be 18 or above");
-            return;
-        }
+    setMemberName("");
+    setMemberEmail("");
+};
 
-        if (memberPassword.length < 8) {
-            alert("Password must contain at least 8 characters");
-            return;
-        }
-
-        if (members.some(member =>
-            member.email.toLowerCase() === memberEmail.trim().toLowerCase()
-        )) {
-            alert("This email is already added");
-            return;
-        }
-
-        setMembers([
-            ...members,
-            {
-                name: memberName,
-                email: memberEmail.trim(),
-                password: memberPassword,
-                age: Number(memberAge)
-            }
-        ]);
-
-        setMemberName("");
-        setMemberEmail("");
-        setMemberPassword("");
-        setMemberAge("");
-    };
-
-    // REMOVE MEMBER
     const removeMember = (index) => {
         setMembers(members.filter((_, i) => i !== index));
     };
 
-    // CREATE / UPDATE TEAM
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -128,7 +100,6 @@ function Teams() {
         }
     };
 
-    // EDIT TEAM
     const handleEdit = (team) => {
 
         setTeamName(team.teamName);
@@ -138,13 +109,11 @@ function Teams() {
             team.members.map(member => ({
                 _id: member._id,
                 name: member.name,
-                email: member.email,
-                age: member.age
+                email: member.email
             }))
         );
     };
 
-    // DELETE TEAM
     const handleDelete = async (id) => {
 
         if (!window.confirm("Are you sure you want to delete this team?")) {
@@ -166,7 +135,6 @@ function Teams() {
         }
     };
 
-    // CANCEL EDIT
     const cancelEdit = () => {
         setEditId(null);
         setTeamName("");
@@ -180,7 +148,6 @@ function Teams() {
                 Teams
             </h1>
 
-            {/* TEAM FORM */}
             <form
                 onSubmit={handleSubmit}
                 className="bg-white shadow p-5 rounded-lg mb-8"
@@ -190,61 +157,20 @@ function Teams() {
                     {editId ? "Update Team" : "Create Team"}
                 </h2>
 
-                <input
-                    type="text"
-                    placeholder="Enter Team Name"
-                    value={teamName}
-                    onChange={(e) => setTeamName(e.target.value)}
-                    className="border p-2 rounded w-full mb-4"
-                    required
-                />
+                <input type="text" placeholder="Enter Team Name" onChange={(e) => setTeamName(e.target.value)} className="border p-2 rounded w-full mb-4"required/>
 
                 <h3 className="font-semibold mb-3">
                     Add Team Members
                 </h3>
 
-                <input
-                    type="text"
-                    placeholder="Member Name"
-                    value={memberName}
-                    onChange={(e) => setMemberName(e.target.value)}
-                    className="border p-2 rounded w-full mb-3"
-                />
+                <input type="text"placeholder="Member Name"onChange={(e) => setMemberName(e.target.value)}className="border p-2 rounded w-full mb-3"/>
 
-                <input
-                    type="email"
-                    placeholder="Member Email"
-                    value={memberEmail}
-                    onChange={(e) => setMemberEmail(e.target.value)}
-                    className="border p-2 rounded w-full mb-3"
-                />
+                <input type="email" placeholder="Member Email" onChange={(e) => setMemberEmail(e.target.value)}className="border p-2 rounded w-full mb-3"/>
 
-                <input
-                    type="password"
-                    placeholder="Member Password"
-                    value={memberPassword}
-                    onChange={(e) => setMemberPassword(e.target.value)}
-                    className="border p-2 rounded w-full mb-3"
-                />
-
-                <input
-                    type="number"
-                    placeholder="Member Age"
-                    min="18"
-                    value={memberAge}
-                    onChange={(e) => setMemberAge(e.target.value)}
-                    className="border p-2 rounded w-full mb-3"
-                />
-
-                <button
-                    type="button"
-                    onClick={addMember}
-                    className="bg-green-600 text-white px-4 py-2 rounded mb-4"
-                >
+                <button type="button" onClick={addMember} className="bg-green-600 text-white px-4 py-2 rounded mb-4">
                     + Add Member
                 </button>
 
-                {/* ADDED MEMBERS */}
                 {members.length > 0 && (
                     <div className="mb-4">
 
@@ -255,8 +181,7 @@ function Teams() {
                         {members.map((member, index) => (
                             <div
                                 key={member._id || index}
-                                className="flex justify-between items-center border p-3 mb-2 rounded"
-                            >
+                                className="flex justify-between items-center border p-3 mb-2 rounded" >
                                 <div>
                                     <p>{member.name}</p>
                                     <p className="text-gray-500 text-sm">
@@ -264,11 +189,7 @@ function Teams() {
                                     </p>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    onClick={() => removeMember(index)}
-                                    className="text-red-600"
-                                >
+                                <button type="button" onClick={() => removeMember(index)}className="text-red-600" >
                                     Remove
                                 </button>
                             </div>
@@ -277,26 +198,18 @@ function Teams() {
                     </div>
                 )}
 
-                <button
-                    type="submit"
-                    className="bg-blue-600 text-white px-5 py-2 rounded"
-                >
+                <button type="submit" className="bg-blue-600 text-white px-5 py-2 rounded" >
                     {editId ? "Update Team" : "Create Team"}
                 </button>
 
                 {editId && (
-                    <button
-                        type="button"
-                        onClick={cancelEdit}
-                        className="bg-gray-500 text-white px-5 py-2 rounded ml-3"
-                    >
+                    <button type="button"onClick={cancelEdit}className="bg-gray-500 text-white px-5 py-2 rounded ml-3" >
                         Cancel
                     </button>
                 )}
 
             </form>
 
-            {/* DISPLAY TEAMS */}
             <h2 className="text-xl font-semibold mb-4">
                 Existing Teams
             </h2>
@@ -307,8 +220,7 @@ function Teams() {
                 teams.map((team) => (
                     <div
                         key={team._id}
-                        className="bg-white shadow rounded-lg p-5 mb-4"
-                    >
+                        className="bg-white shadow rounded-lg p-5 mb-4" >
 
                         <h3 className="text-lg font-bold">
                             {team.teamName}
@@ -321,11 +233,9 @@ function Teams() {
                         {team.members.map((member) => (
                             <div
                                 key={member._id}
-                                className="border-b py-2"
-                            >
+                                className="border-b py-2">
                                 <p>Name: {member.name}</p>
                                 <p>Email: {member.email}</p>
-                                <p>Age: {member.age}</p>
                             </div>
                         ))}
 
@@ -333,15 +243,13 @@ function Teams() {
 
                             <button
                                 onClick={() => handleEdit(team)}
-                                className="bg-yellow-500 text-white px-4 py-2 rounded mr-2"
-                            >
+                                className="bg-yellow-500 text-white px-4 py-2 rounded mr-2" >
                                 Edit
                             </button>
 
                             <button
                                 onClick={() => handleDelete(team._id)}
-                                className="bg-red-600 text-white px-4 py-2 rounded"
-                            >
+                                className="bg-red-600 text-white px-4 py-2 rounded" >
                                 Delete
                             </button>
 
